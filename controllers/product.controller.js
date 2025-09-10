@@ -1,5 +1,84 @@
 import mongoose from "mongoose";
 import Product from "../models/product.model.js";
+import User from "../models/UserAuth.model.js"
+import { generateToken } from "../utils/GenerateToken.js";
+import bcrypt from "bcryptjs";
+
+
+export const SignupRouter = async (req, res) => {
+    const { fullname, email, password } = req.body;
+  
+    try {
+      if (!fullname || !email || !password) {
+        return res.status(400).json({ message: "All fields are required" });
+      }
+  
+      if (password.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+  
+      const userExists = await User.findOne({ email });
+      if (userExists) {
+        return res.status(400).json({ message: "Email already exists" });
+      }
+  
+      // hash password
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(password, salt);
+  
+      const newUser = new User({
+        fullname,
+        email,
+        password: hashedPassword,
+      });
+  
+      await newUser.save();
+  
+      // generate JWT & set cookie
+      generateToken(newUser._id, res);
+  
+      return res.status(201).json({
+        _id: newUser._id,
+        fullname: newUser.fullname,
+        email: newUser.email,
+        role: newUser.role,
+      });
+    } catch (error) {
+      console.log("Error in signup controller:", error.message);
+      return res.status(500).json({ message: "Internal Server Error" });
+    }
+  };
+
+
+// Login controller
+export const LoginRouter = async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    const user = await User.findOne({ email });
+    if (!user) return res.status(400).json({ message: "Invalid email or password" });
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) return res.status(400).json({ message: "Invalid email or password" });
+
+    // Generate token
+    const token = generateToken(user, res);
+
+    // Send token + user info
+    res.status(200).json({
+      token,
+      user: {
+        _id: user._id,
+        fullname: user.fullname,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
 
 
 export const getRouter = async (req, res) => {

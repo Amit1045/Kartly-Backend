@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import cors from "cors";
 import { connectDB } from "./config/db.js";
 import productRouters from "./routes/product.route.js";
+import authRouters from "./routes/auth.route.js"
 
 
 dotenv.config();
@@ -12,6 +13,7 @@ app.use(cors());
 app.use(express.json());
 
 const port = 4000;
+app.use("/auth",authRouters)
 app.use("/api/products", productRouters);
 
 
