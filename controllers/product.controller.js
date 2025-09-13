@@ -66,7 +66,7 @@ export const LoginRouter = async (req, res) => {
 
     // Send token + user info
     res.status(200).json({
-      token,
+      token,role:user.role,
       user: {
         _id: user._id,
         fullname: user.fullname,
