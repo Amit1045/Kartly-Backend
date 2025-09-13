@@ -5,7 +5,7 @@ const router = express.Router()
 
 router.get("/",getRouter)
 router.post("/",authenticate,authorize("admin"),postRouter) 
-router.put("/:id",authenticate,authorize("admin"),postRouter,putRouter)
+router.put("/:id",authenticate,authorize("admin"),putRouter)
 router.delete("/:id",authenticate,authorize("admin"),deleteRouter)
 
 export default router;
